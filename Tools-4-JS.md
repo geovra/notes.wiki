@@ -1,6 +1,6 @@
 Tools 4 JS
 
-# &nbsp;&nbsp;build < laravel-mix
+# + &nbsp;build < laravel-mix
 
 Lorem
 
