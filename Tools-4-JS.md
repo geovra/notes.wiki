@@ -1,6 +1,6 @@
 Tools 4 JS
 
-# BUILD
+# BUILD TOOLS
 
 Lorem
 
