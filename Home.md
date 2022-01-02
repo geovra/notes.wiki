@@ -1,14 +1,10 @@
 Welcome to the notes wiki!
 
-### AAA
+## BBB
 
 Lorem
 
-### BBB
-
-Lorem
-
-### CCC
+## CCC
  
 Lorem
 
