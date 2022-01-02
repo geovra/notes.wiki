@@ -4,11 +4,11 @@ Tools 4 JS
 
 # • &nbsp;build - laravel-mix
 
+N/A
+
 &nbsp;
 
 # • &nbsp;build - laravel-mix - HMR
-
-&nbsp;
 
 `package.json`
 
@@ -392,3 +392,5 @@ Browse your project
 &nbsp;
 
 # • &nbsp;build - webpack
+
+N/A
