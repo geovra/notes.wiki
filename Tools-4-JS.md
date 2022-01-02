@@ -6,7 +6,7 @@ N/A
 
 &nbsp;
 
-# • &nbsp;build - laravel-mix - HMRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR
+# • &nbsp;build - laravel-mix - HMR
 
 via Laravel 8, Docker, PHP7.4, Node15, laravel-mix 6
 
