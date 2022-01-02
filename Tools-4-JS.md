@@ -41,6 +41,28 @@ The script needed to run HMR with laravel-mix is `"hot"`.
 
 &nbsp;
 
+`composer.json`
+
+The composer file for a Laravel 8 project.
+
+```json
+{
+  "name": "myapp",
+  "type": "project",
+  "require": {
+    "php": "^7.4|^8.0", "dompdf/dompdf": "^0.8.2", "fideloper/proxy": "^4.4", "fruitcake/laravel-cors": "^2.0", "guzzlehttp/guzzle": "^7.0.1",
+    "inertiajs/inertia-laravel": "^0.4",
+    "laravel/framework": "^8.2", "laravel/jetstream": "^2.1", "laravel/sanctum": "^2.6",
+    "laravel/tinker": "^2.5", "owen-it/laravel-auditing": "^12.0", "paypal/paypal-checkout-sdk": "1.0.1", "spatie/laravel-permission": "^4.0",
+    "facade/ignition": "^2.5", "fakerphp/faker": "^1.9.1", "filp/whoops": "^2.0", "fzaninotto/faker": "^1.4", "laracasts/cypress": "^1.4", "laravel/sail": "^1.0.1", "mockery/mockery": "^1.4.2", "nunomaduro/collision": "^5.0", "orangehill/iseed": "^2.5", "phpunit/phpunit": "^9.3.3",
+    "tightenco/ziggy": "^1.0"
+  },
+  ...
+}
+```
+
+&nbsp;
+
 `webpack.mix.js`
 
 The JS files are transpiled by calling mix.js(...).vue() \(this is for laravel-mix@^6\).
