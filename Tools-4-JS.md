@@ -19,36 +19,36 @@ Notice a few important dependencies in the package.json file: vue@^2, vuetify@^2
 The script needed to run HMR with laravel-mix is `"hot"`.
 
 ```json
-{
-  "private": true,
-  "version": "1.0",
-  "homepage": "myapp.ro",
-  "scripts": {
-    "dev": "mix",
-    "development": "mix",
-    "watch": "mix watch",
-    "watch-poll": "mix watch -- --watch-options-poll=1000",
-    "hot": "mix watch --hot",
-    "hot-dev-server": "cross-env NODE_ENV=development node_modules/webpack-dev-server/bin/webpack-dev-server.js --hot --entry=./resources/js/app.js --config=webpack.config-dev.js",
-    "production": "mix --production"
-  },
-  "devDependencies": {
-    "@fortawesome/fontawesome-free": "^5.15.2",
-    "@inertiajs/inertia": "^0.8.2", "@inertiajs/inertia-vue": "^0.5.4",
-    "@vue/composition-api": "^1.2.1",
-    "autoprefixer": "^10.0.2",
-    "babel-cli": "^6.26.0",
-    "babel-preset-env": "^1.7.0",
-    "laravel-mix": "^6.0.11",
-    "postcss": "^8.1.14", "postcss-import": "^12.0.1",
-    "resolve-url-loader": "^3.1.2",
-    "sass": "^1.27.0", "sass-loader": "^8.0.2",
-    "vue": "2.6.14", "vue-loader": "^15.9.6", "vue-style-loader": "^4.1.3", "vue-template-compiler": "2.6.14",
-    "vuetify": "^2.4.3", "vuetify-loader": "^1.7.3",
-    "webpack-livereload-plugin": "^2.3.0",
-    "ziggy": "^2.4.0"
+  {
+    "private": true,
+    "version": "1.0",
+    "homepage": "myapp.ro",
+    "scripts": {
+      "dev": "mix",
+      "development": "mix",
+      "watch": "mix watch",
+      "watch-poll": "mix watch -- --watch-options-poll=1000",
+      "hot": "mix watch --hot",
+      "hot-dev-server": "cross-env NODE_ENV=development node_modules/webpack-dev-server/bin/webpack-dev-server.js --hot --entry=./resources/js/app.js --config=webpack.config-dev.js",
+      "production": "mix --production"
+    },
+    "devDependencies": {
+      "@fortawesome/fontawesome-free": "^5.15.2",
+      "@inertiajs/inertia": "^0.8.2", "@inertiajs/inertia-vue": "^0.5.4",
+      "@vue/composition-api": "^1.2.1",
+      "autoprefixer": "^10.0.2",
+      "babel-cli": "^6.26.0",
+      "babel-preset-env": "^1.7.0",
+      "laravel-mix": "^6.0.11",
+      "postcss": "^8.1.14", "postcss-import": "^12.0.1",
+      "resolve-url-loader": "^3.1.2",
+      "sass": "^1.27.0", "sass-loader": "^8.0.2",
+      "vue": "2.6.14", "vue-loader": "^15.9.6", "vue-style-loader": "^4.1.3", "vue-template-compiler": "2.6.14",
+      "vuetify": "^2.4.3", "vuetify-loader": "^1.7.3",
+      "webpack-livereload-plugin": "^2.3.0",
+      "ziggy": "^2.4.0"
+    }
   }
-}
 ```
 
 &nbsp;
@@ -63,165 +63,251 @@ The webpack server will proxy all requests to the "web" container over HTTP port
 Flow: docker > container=node > npm run hot > Starts a new webpack-dev-server instance on local guest port 8080 > The 8080 port from docker is mirrored in the host as port 53183.
 
 ```js
-const path = require('path');
-const mix = require('laravel-mix');
-const { VueLoaderPlugin } = require('vue-loader');
+  const path = require('path');
+  const mix = require('laravel-mix');
+  const { VueLoaderPlugin } = require('vue-loader');
 
-function jsFiles() {
-  mix
-    .js('resources/js/app.js', 'js/app.js').vue() // .extract(['vue'], 'js/vendor.js').vue()
-    .copy(path.resolve(__dirname, './node_modules/jquery/dist/jquery.js'), path.resolve(__dirname, './public/js/jquery.js'));
-}
-
-function cssFiles() {
-  mix
-    .sass('resources/css/app.scss', 'css/app.css');
-}
-
-mix.options({
-  processCssUrls: false,
-
-  autoprefixer: {
-    remove: false,
-  },
-
-  hmrOptions: { // Take the host and port of the Node docker container as visible on the HOST machine
-    https: false,
-    host: 'localhost',
-    port: 53183,
+  function jsFiles() {
+    mix
+      .js('resources/js/app.js', 'js/app.js').vue() // .extract(['vue'], 'js/vendor.js').vue()
+      .copy(path.resolve(__dirname, './node_modules/jquery/dist/jquery.js'), path.resolve(__dirname, './public/js/jquery.js'));
   }
-});
 
-mix.webpackConfig({
-  target: 'web',
-  mode: 'development',
-  infrastructureLogging: { level: 'verbose' },
+  function cssFiles() {
+    mix
+      .sass('resources/css/app.scss', 'css/app.css');
+  }
 
-  output: {
-    filename: '[name].js',
-    publicPath: 'http://localhost:53183/',
-    // chunkFilename: '[name].js',
-  },
+  mix.options({
+    processCssUrls: false,
 
-  externals: {
-    'jquery': 'jQuery',
-  },
-
-  resolve: {
-    alias: {
-      '@': path.resolve('resources/js'),
-      '@admin': path.resolve('resources/js/Pages/Admin'),
-      '@components': path.resolve('resources/js/components'),
+    autoprefixer: {
+      remove: false,
     },
-  },
 
-  devServer: {
-    host: '0.0.0.0', // '0.0.0.0',
-    allowedHosts: 'all',
-    port: 8080,
-    hot: true,
-    historyApiFallback: false,
-    proxy: {
-      '*': {
-        // Replace this object with string in non-Docker projects: 'http://0.0.0.0:8000'
-        host: 'web',
-        protocol: 'http',
-        disableDotRule: true,
-        port: 80,
+    hmrOptions: { // Take the host and port of the Node docker container as visible on the HOST machine
+      https: false,
+      host: 'localhost',
+      port: 53183,
+    }
+  });
+
+  mix.webpackConfig({
+    target: 'web',
+    mode: 'development',
+    infrastructureLogging: { level: 'verbose' },
+
+    output: {
+      filename: '[name].js',
+      publicPath: 'http://localhost:53183/',
+      // chunkFilename: '[name].js',
+    },
+
+    externals: {
+      'jquery': 'jQuery',
+    },
+
+    resolve: {
+      alias: {
+        '@': path.resolve('resources/js'),
+        '@admin': path.resolve('resources/js/Pages/Admin'),
+        '@components': path.resolve('resources/js/components'),
       },
-      disableDotRule: true,
-      publicPath: '/',
-      ignorePath: true,
-      changeOrigin: true,
-      secure: false
     },
-  },
 
-  plugins: [
-    // new VueLoaderPlugin()
-  ],
-});
+    devServer: {
+      host: '0.0.0.0', // '0.0.0.0',
+      allowedHosts: 'all',
+      port: 8080,
+      hot: true,
+      historyApiFallback: false,
+      proxy: {
+        '*': {
+          // Replace this object with string in non-Docker projects: 'http://0.0.0.0:8000'
+          host: 'web',
+          protocol: 'http',
+          disableDotRule: true,
+          port: 80,
+        },
+        disableDotRule: true,
+        publicPath: '/',
+        ignorePath: true,
+        changeOrigin: true,
+        secure: false
+      },
+    },
 
-jsFiles();
-cssFiles();
+    plugins: [
+      // new VueLoaderPlugin()
+    ],
+  });
 
-mix.dump();
+  jsFiles();
+  cssFiles();
 
-if (mix.inProduction()) {
-  mix.version();
-}
+  mix.dump();
+
+  if (mix.inProduction()) {
+    mix.version();
+  }
 ```
 
 &nbsp;
 
 `docker-compose.yml`
 
-- web.ports = "53180:80" ............. The PHP and Apache container
-- node.ports = "53183:8080" .......... The Node.js container
+The PHP and Apache container exposes its port 80 to the host port 53180 and the node container exposes the webpack server from guest port 8080 to host port 53183.
 
 ```Dockerfile
-version: "3"
+  version: "3"
 
-services:
+  services:
 
-  web:
-    build:
-      context: .
-      dockerfile: Dockerfile.web
-      args:
-        PROJECT_NAME: myapp
-        XDEBUG_INI_LOCATION: /usr/local/etc/php/conf.d/xdebug.ini
-    image: acme/php74-apache:v1
-    container_name: myapp-web
-    ports:
-      - "53180:80" // The Apache web server is exposed to the host machine on port 53180 
-    extra_hosts:
-      "myapp.acme acme": 127.0.0.1
-    working_dir: /var/www/html/myapp
-    restart: always
-    volumes:
-      - /home/acme/development/myapp:/var/www/html/myapp
-    networks:
-      net_1:
-        ipv4_address: 192.168.10.80
+    web:
+      build:
+        context: .
+        dockerfile: Dockerfile.web
+        args:
+          PROJECT_NAME: myapp
+          XDEBUG_INI_LOCATION: /usr/local/etc/php/conf.d/xdebug.ini
+      image: acme/php74-apache:v1
+      container_name: myapp-web
+      ports:
+        - "53180:80" # // ... The Apache web server is exposed to the host machine on port 53180
+      extra_hosts:
+        "myapp.acme acme": 127.0.0.1
+      working_dir: /var/www/html/myapp
+      restart: always
+      volumes:
+        - /home/acme/development/myapp:/var/www/html/myapp
+      networks:
+        net_1:
+          ipv4_address: 192.168.10.80
 
-  node:
-    build:
-      context: .
-      dockerfile: Dockerfile.node
-      args:
-        PROJECT_NAME: myapp
-        XDEBUG_INI_LOCATION: /usr/local/etc/php/conf.d/xdebug.ini
-    image: acme/node15:v1
-    container_name: myapp-node
-    environment:
-      TIMESTAMP: "etc"
-    ports:
-      - "53183:8080" // The  local port 8080 from the node container is exposed to the host machine on port 53183
-    extra_hosts:
-      "myapp.acme acme": 192.168.10.80 // This should have the IPv4 address of the PHP or "web" container
-    working_dir: /var/www/html/myapp
-    command: [ "tail", "-f", "/dev/null" ]
-    volumes:
-      - /home/acme/development/myapp:/var/www/html/myapp
-    networks:
-      net_1:
-        ipv4_address: 192.168.10.81
+    node:
+      build:
+        context: .
+        dockerfile: Dockerfile.node
+        args:
+          PROJECT_NAME: myapp
+          XDEBUG_INI_LOCATION: /usr/local/etc/php/conf.d/xdebug.ini
+      image: acme/node15:v1
+      container_name: myapp-node
+      environment:
+        TIMESTAMP: "etc"
+      ports:
+        - "53183:8080" # // ... The local port 8080 from the node container is exposed to the host machine on port 53183
+      extra_hosts:
+        "myapp.acme acme": 192.168.10.80 # // ... This should have the IPv4 address of the PHP or "web" container
+      working_dir: /var/www/html/myapp
+      command: [ "tail", "-f", "/dev/null" ]
+      volumes:
+        - /home/acme/development/myapp:/var/www/html/myapp
+      networks:
+        net_1:
+          ipv4_address: 192.168.10.81
 
-networks:
-  net_1:
-    ipam:
-      driver: default
-      config:
-        - subnet: "192.168.10.10/24"
+  networks:
+    net_1:
+      ipam:
+        driver: default
+        config:
+          - subnet: "192.168.10.10/24"
 ```
 
-## webpack
+&nbsp;
 
-Lorem
+`Dockerfile.web`
 
-### HMR
+Simple container with PHP 7.4 and Apache.
 
-Lorem
+```Dockerfile
+  FROM php:7.4-apache-buster
 
-etc
+  ARG PROJECT_NAME="myapp"
+  ARG XDEBUG_INI_LOCATION="/usr/local/etc/php/conf.d/xdebug.ini"
+
+  RUN apt-get update && apt-get install -y vim iproute2 zip libzip-dev && \
+    \
+    # RUN apt-get install -y vim iproute2 && \
+    docker-php-ext-install mysqli pdo pdo_mysql zip && \
+    docker-php-ext-enable mysqli pdo_mysql && \
+    \
+    pecl install xdebug && \
+    echo "zend_extension=$(find / xdebug.so 2>/dev/null | grep xdebug.so)" | tee $XDEBUG_INI_LOCATION \
+    echo ";config/xdebug/v3" | tee -a $XDEBUG_INI_LOCATION && \
+    echo "xdebug.log=/tmp/xdebug.log" | tee -a $XDEBUG_INI_LOCATION && \
+    echo "xdebug.var_display_max_data=-1" | tee -a $XDEBUG_INI_LOCATION && \
+    echo "xdebug.client_port=9003" | tee -a $XDEBUG_INI_LOCATION && \
+    echo "xdebug.mode=debug" | tee -a $XDEBUG_INI_LOCATION && \
+    echo "xdebug.start_with_request=trigger" | tee -a $XDEBUG_INI_LOCATION && \
+    echo "xdebug.discover_client_host=true" | tee -a $XDEBUG_INI_LOCATION && \
+    \
+    a2enmod rewrite headers && \
+    chown -R www-data:www-data /var/www/html && \
+    \
+    echo "source /etc/apache2/envvars" >> /opt/docker-entrypoint.sh && \
+    echo "chmod -R ugo+rwx /var/www/html/${PROJECT_NAME}/storage 2>/dev/null || true" >> /opt/docker-entrypoint.sh && \
+    echo "chown -R 48:48 /var/www/html/${PROJECT_NAME}/storage 2>/dev/null || true" >> /opt/docker-entrypoint.sh && \
+    echo "/usr/local/bin/apache2-foreground" >> /opt/docker-entrypoint.sh && \
+    chmod +x /opt/docker-entrypoint.sh && \
+    \
+    curl -sS https://getcomposer.org/installer | php && \
+    yes | mv -f composer.phar /usr/local/bin/composer && \
+    chmod 755 /usr/local/bin/composer && \
+    \
+    groupadd -g 1000 web && \
+    useradd -u 1000 -ms /bin/bash -g web web && \
+    \
+    apt-get clean && rm -rf '/var/lib/apt/lists/*' '/tmp/*' '/var/tmp/*'
+
+  COPY devops/${PROJECT_NAME}.conf /etc/apache2/conf-enabled/${PROJECT_NAME}.conf
+  COPY devops/php.ini /usr/local/etc/php/php.ini
+
+  ENTRYPOINT /opt/docker-entrypoint.sh
+
+  EXPOSE 80
+
+  CMD [ "apache2-foreground" ]
+```
+
+&nbsp;
+
+`Dockerfile.node`
+
+Simple container with Node 15.
+
+```Dockerfile
+  FROM node:15-alpine3.10
+
+  RUN apk add --update --no-cache build-base gcc make python2 bash && \
+    ln -sf python2 /usr/bin/python
+
+  CMD [ "tail" "-f" "/dev/null" ]
+```
+
+Build the docker images
+
+```bash
+$ docker build --force-rm -t "acme/php74-apache:v1" -f "Dockerfile.web" # // ... Build the web image
+$ docker build --force-rm -t "acme/node15:v1" -f "Dockerfile.node" # // ... Build the node image
+```
+
+Start new containers: web and php
+
+```bash
+$ docker-compose up -d # // ... Start new containers for services: web and node (See docker-compose.yml > services > web and docker-compose.yml > node)
+```
+
+Optional. Fix permissions for the storage directory \(Laravel specific\)
+
+```bash
+$ docker-compose exec -u 0 web bash -c "chown -R 48:48 /var/www/html/$PROJECT_NAME/storage" # // ... Why is this always necessary? Because not everything in life has to be perfect!
+$ docker-compose exec -u 0 web bash -c "chmod -R ugo+rwx /var/www/html/$PROJECT_NAME/storage"
+```
+
+Start webpack server with HMR
+
+```bash
+$ docker-compose exec -u 1000:1000 node npm run hot # // ... Starts the webpack server on local port 8080 (container=node) and 53183 (host)
+```
