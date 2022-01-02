@@ -1,10 +1,7 @@
 Tools 4 JS
 
 # + &nbsp;build < laravel-mix
-
-Lorem
-
-## HMR
+# + &nbsp;build < laravel-mix < HMR
 
 &nbsp;
 
