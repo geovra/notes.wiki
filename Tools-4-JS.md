@@ -8,7 +8,7 @@ N/A
 
 # • &nbsp;build - laravel-mix - HMR
 
-via DOCKER
+via Laravel 8, Docker, PHP7.4, Node15, laravel-mix 6
 
 &nbsp;
 
