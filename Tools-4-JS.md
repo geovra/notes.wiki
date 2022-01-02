@@ -8,6 +8,10 @@ N/A
 
 # • &nbsp;build - laravel-mix - HMR
 
+via DOCKER
+
+&nbsp;
+
 `package.json`
 
 Notice a few important dependencies in the package.json file: vue@^2, vuetify@^2, laravel-mix@^6, inertia-vue@^0.5. Important: Vuetify 2 only supports Vue 2.
