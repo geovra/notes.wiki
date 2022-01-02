@@ -331,7 +331,7 @@ $ docker-compose exec -u 1000:1000 node npm run hot # // ... Starts the webpack 
 
 &nbsp;
 
-Add the Apache virtual host configuration
+Verify the Apache virtual host configuration
 
 `/home/acme/development/myapp/devops/myapp.conf -> /etc/apache2/conf-enabled/myapp.conf`
 ```conf
