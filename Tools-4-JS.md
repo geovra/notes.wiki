@@ -119,7 +119,6 @@ Flow: docker > container=node > npm run hot > Starts a new webpack-dev-server in
       historyApiFallback: false,
       proxy: {
         '*': {
-          // Replace this object with string in non-Docker projects: 'http://0.0.0.0:8000'
           host: 'web',
           protocol: 'http',
           disableDotRule: true,
@@ -282,6 +281,8 @@ Simple container with Node 15.
   CMD [ "tail" "-f" "/dev/null" ]
 ```
 
+&nbsp;
+
 Build the docker images
 
 ```bash
@@ -289,11 +290,15 @@ $ docker build --force-rm -t "acme/php74-apache:v1" -f "Dockerfile.web" # // ...
 $ docker build --force-rm -t "acme/node15:v1" -f "Dockerfile.node" # // ... Build the node image
 ```
 
+&nbsp;
+
 Start new containers: web and php
 
 ```bash
 $ docker-compose up -d # // ... Start new containers for services: web and node (See docker-compose.yml > services > web and docker-compose.yml > node)
 ```
+
+&nbsp;
 
 Optional. Fix permissions for the storage directory \(Laravel specific\)
 
@@ -302,8 +307,49 @@ $ docker-compose exec -u 0 web bash -c "chown -R 48:48 /var/www/html/$PROJECT_NA
 $ docker-compose exec -u 0 web bash -c "chmod -R ugo+rwx /var/www/html/$PROJECT_NAME/storage"
 ```
 
+&nbsp;
+
 Start webpack server with HMR
 
 ```bash
 $ docker-compose exec -u 1000:1000 node npm run hot # // ... Starts the webpack server on local port 8080 (container=node) and 53183 (host)
+```
+
+&nbsp;
+
+Add the Apache virtual host configuration
+
+`/home/acme/development/myapp/devops/myapp.conf -> /etc/apache2/conf-enabled/myapp.conf`
+```conf
+# // See Dockerfile.web > ... COPY devops/${PROJECT_NAME}.conf /etc/apache2/conf-enabled/${PROJECT_NAME}.conf
+<VirtualHost *:80>
+    DocumentRoot "/var/www/html/myapp/public"
+    ServerName myapp.acme
+
+    CustomLog /var/log/apache2/myapp_acme.log combined
+    ErrorLog /var/log/apache2/myapp_acme-error.log
+
+    DirectoryIndex index.php
+    RewriteEngine on
+    <Directory "/var/www/html/myapp/public">
+        AllowOverride All
+    </Directory>
+</VirtualHost>
+```
+
+&nbsp;
+
+Update /etc/hosts on the "host" machine
+
+```bash
+echo '192.168.10.80 myapp.acme acme' | tee -a '/etc/hosts' # // ... This points to the web container
+```
+
+&nbsp;
+
+Browse your project
+
+```bash
+[GET] http://myapp.acme/
+[GET] localhost:53180
 ```
