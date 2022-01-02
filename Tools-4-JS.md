@@ -1,6 +1,11 @@
 Tools 4 JS
 
+&nbsp;
+
 # • &nbsp;build - laravel-mix
+
+&nbsp;
+
 # • &nbsp;build - laravel-mix - HMR
 
 &nbsp;
@@ -383,5 +388,7 @@ Browse your project
 [GET] http://myapp.acme/
 [GET] localhost:53180
 ```
+
+&nbsp;
 
 # • &nbsp;build - webpack
