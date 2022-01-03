@@ -1,12 +1,12 @@
 Tools 4 JS
 
-# • &nbsp;build - laravel-mix
+# • &nbsp;laravel-mix
 
 N/A
 
 &nbsp;
 
-# • &nbsp;build - laravel-mix - HMR
+# • &nbsp;laravel-mix - HMR
 
 via Laravel 8, Docker, PHP7.4, Node15, laravel-mix 6
 
@@ -393,6 +393,6 @@ Browse your project
 
 &nbsp;
 
-# • &nbsp;build - webpack
+# • &nbsp;webpack
 
 N/A
